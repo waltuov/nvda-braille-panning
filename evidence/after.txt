@@ -1,0 +1,12 @@
+1 x 40   previous start 78   after Back [39, 78)
+Omitted text ''
+Returned to identical cells True
+Last two cells going forward [2, 192] and going back [2, 192]
+1 x 20   previous start 38   after Back [19, 38)
+Omitted text ''
+Returned to identical cells True
+Last two cells going forward [2, 192] and going back [2, 192]
+8 x 20   previous start 176   after Back [88, 176)
+Omitted text ''
+Returned to identical cells True
+All three examples returned to the original page.

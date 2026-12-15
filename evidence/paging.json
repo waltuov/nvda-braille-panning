@@ -1,0 +1,54 @@
+{
+  "seed": 3409,
+  "perMode": 2500,
+  "totals": {
+    "buffers": 10000,
+    "backwardPans": 28801,
+    "originalGaps": 10763,
+    "routeChecks": 54006,
+    "unchangedValidPans": 18038,
+    "correctedWithOverlap": 1377,
+    "noExactWindow": 1253,
+    "exactOnlyInsideWord": 106,
+    "exactFromSeparator": 18
+  },
+  "modes": {
+    "AT_WORD_BOUNDARIES": {
+      "buffers": 2500,
+      "backwardPans": 8068,
+      "originalGaps": 3415,
+      "routeChecks": 14779,
+      "unchangedValidPans": 4653,
+      "correctedWithOverlap": 550,
+      "noExactWindow": 536,
+      "exactOnlyInsideWord": 11,
+      "exactFromSeparator": 3
+    },
+    "MARK_WORD_CUTS": {
+      "buffers": 2500,
+      "backwardPans": 7043,
+      "originalGaps": 4192,
+      "routeChecks": 13293,
+      "unchangedValidPans": 2851,
+      "correctedWithOverlap": 332,
+      "noExactWindow": 332
+    },
+    "AT_WORD_OR_SYLLABLE_BOUNDARIES": {
+      "buffers": 2500,
+      "backwardPans": 8038,
+      "originalGaps": 3156,
+      "routeChecks": 14725,
+      "unchangedValidPans": 4882,
+      "correctedWithOverlap": 495,
+      "exactOnlyInsideWord": 95,
+      "noExactWindow": 385,
+      "exactFromSeparator": 15
+    },
+    "NONE": {
+      "buffers": 2500,
+      "backwardPans": 5652,
+      "unchangedValidPans": 5652,
+      "routeChecks": 11209
+    }
+  }
+}

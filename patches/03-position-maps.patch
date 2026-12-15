@@ -1,0 +1,67 @@
+diff --git a/source/braille/buffers.py b/source/braille/buffers.py
+index 8af311a..b949c8d 100644
+--- a/source/braille/buffers.py
++++ b/source/braille/buffers.py
+@@ -73,6 +73,7 @@ def clear(self):
+ 		"""Clear the entire buffer.
+ 		This removes all regions and resets the window position to 0.
+ 		"""
++		self.invalidateCache()
+ 		self.regions = []
+ 		self.rawText = ""
+ 		self.cursorPos = None
+@@ -96,6 +97,11 @@ def _get_regionsWithPositions(self):
+ 			yield RegionWithPositions(region, start, end)
+ 			start = end
+ 
++	# Syllable wrapping can consult the same position maps for each row and each layout attempt.
++	# They stay valid until the next buffer update, clear, or core cycle.
++	_cache_rawToBraillePos = True
++	_cache_brailleToRawPos = True
++
+ 	rawToBraillePos: list[int]
+ 	"""Type definition for auto prop '_get_rawToBraillePos'"""
+ 
+@@ -421,6 +427,7 @@ def focus(self, region):
+ 			self.windowEndPos = end
+ 
+ 	def update(self):
++		self.invalidateCache()
+ 		self.rawText = ""
+ 		self.brailleCells = []
+ 		self.cursorPos = None
+diff --git a/tests/unit/test_braille/test_windowEndPos.py b/tests/unit/test_braille/test_windowEndPos.py
+index b8f78e4..5870649 100644
+--- a/tests/unit/test_braille/test_windowEndPos.py
++++ b/tests/unit/test_braille/test_windowEndPos.py
+@@ -116,3 +116,30 @@ def test_fillKeepsFocusedRegionVisible(self):
+ 		buffer = self._buffer(2, 20, word * 4, word)
+ 		buffer.focus(buffer.regions[-1])
+ 		self.assertEqual((buffer.windowStartPos, buffer.windowEndPos), (33, 55))
++
++	def test_positionMapsFollowUpdatesWithinOneCycle(self):
++		"""Reusing the buffer must not leave the previous text's position maps in place."""
++		buffer = self._buffer(1, 20, [1, 2], [3])
++		first, second = buffer.regions
++		first.rawText = "ab"
++		first.rawToBraillePos = first.brailleToRawPos = [0, 1]
++		second.rawText = "cd"
++		second.rawToBraillePos = [0, 0]
++		second.brailleToRawPos = [0]
++		buffer.update()
++		self.assertEqual(buffer.brailleToRawPos, [0, 1, 2])
++		self.assertEqual(buffer.rawToBraillePos, [0, 1, 2, 2])
++		# The first region now has one braille cell for both characters.
++		first.brailleCells = [4]
++		first.brailleToRawPos = [0]
++		first.rawToBraillePos = [0, 0]
++		buffer.update()
++		self.assertEqual(buffer.brailleToRawPos, [0, 2])
++		self.assertEqual(buffer.rawToBraillePos, [0, 0, 1, 1])
++		second.hidePreviousRegions = True
++		buffer.update()
++		self.assertEqual(buffer.brailleToRawPos, [0])
++		self.assertEqual(buffer.rawToBraillePos, [0, 0])
++		buffer.clear()
++		self.assertEqual(buffer.brailleToRawPos, [])
++		self.assertEqual(buffer.rawToBraillePos, [])

@@ -1,0 +1,12 @@
+1 x 40   previous start 78   after Back [38, 77)
+Omitted text '1'
+Returned to identical cells False
+Last two cells going forward [2, 192] and going back [39, 192]
+1 x 20   previous start 38   after Back [18, 37)
+Omitted text '1'
+Returned to identical cells False
+Last two cells going forward [2, 192] and going back [39, 192]
+8 x 20   previous start 176   after Back [22, 110)
+Omitted text 'loganberry honeycrisp tangerines clementine mangosteen jackfruits '
+Returned to identical cells False
+Reproduced skipped cells or a different return window in the examples.

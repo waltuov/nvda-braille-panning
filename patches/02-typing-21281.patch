@@ -1,0 +1,99 @@
+diff --git a/source/braille/buffers.py b/source/braille/buffers.py
+index af2377e..8af311a 100644
+--- a/source/braille/buffers.py
++++ b/source/braille/buffers.py
+@@ -250,10 +250,17 @@ def _calculateWindowRowBufferOffsets(self, pos: int) -> None:
+ 				BrailleTextWrapFlag.AT_WORD_OR_SYLLABLE_BOUNDARIES,
+ 			):
+ 				try:
+-					lastSpaceIndex = rindex(self.brailleCells, 0, start, end + 1)
++					# Keep the word being typed with the blank cell for the end-of-line cursor (#21281).
++					# For a regular space just beyond the row, still use the full row (#18016).
++					searchEnd = end + 1
++					if (
++						textWrap == BrailleTextWrapFlag.AT_WORD_BOUNDARIES
++						and end == self.cursorPos == bufferEnd - 1
++						and self.brailleCells[end] == 0
++					):
++						searchEnd = end
++					lastSpaceIndex = rindex(self.brailleCells, 0, start, searchEnd)
+ 					if lastSpaceIndex < end:
+-						# lastSpaceIndex < end proves brailleCells[end] is non-zero,
+-						# so searching [start, end) yields the same lastSpaceIndex.
+ 						oldEnd = end
+ 						end = lastSpaceIndex + 1
+ 						if end < oldEnd and textWrap == BrailleTextWrapFlag.AT_WORD_OR_SYLLABLE_BOUNDARIES:
+diff --git a/tests/unit/test_braille/test_calculateWindowRowBufferOffsets.py b/tests/unit/test_braille/test_calculateWindowRowBufferOffsets.py
+index 7d9b22f..16d34d4 100644
+--- a/tests/unit/test_braille/test_calculateWindowRowBufferOffsets.py
++++ b/tests/unit/test_braille/test_calculateWindowRowBufferOffsets.py
+@@ -6,12 +6,13 @@
+ """Unit tests for the _calculateWindowRowBufferOffsets function in the braille module."""
+ 
+ import unittest
+-from unittest.mock import patch
++from unittest.mock import Mock, patch
+ 
+ import braille
+ import braille.buffers
+ import braille.display
+ import braille.extensions
++import braille.regions.base
+ import config
+ from config.featureFlag import FeatureFlag
+ from config.featureFlagEnums import BrailleTextWrapFlag
+@@ -128,6 +129,42 @@ def test_textWrapSecondRowStartsWithSpace(self):
+ 		braille.handler.buffer._calculateWindowRowBufferOffsets(0)
+ 		self.assertEqual(braille.handler.buffer._windowRowBufferOffsets, expectedOffsets)
+ 
++	def test_atWordBoundaries_keepWordWithEndCursor(self):
++		"""Typing across the display edge keeps the word and its trailing cursor cell together (#21281)."""
++		_setTextWrap(BrailleTextWrapFlag.AT_WORD_BOUNDARIES)
++		for width in (20, 40):
++			dimensions = braille.display.DisplayDimensions(numRows=1, numCols=width)
++			buffer = braille.buffers.BrailleBuffer(Mock(displayDimensions=dimensions, displaySize=width))
++			region = braille.regions.base.Region()
++			buffer.regions = [region]
++			# Model "un petit chemin tran" with one cell per character and a blank for the cursor.
++			prefix = [1] * (width - 20) + [int(c != " ") for c in "un petit chemin "]
++			word = [1, 2, 3, 4, 5]
++			for length in (3, 4, 5):
++				with self.subTest(width=width, length=length):
++					region.brailleCells = prefix + word[:length] + [0]
++					region.brailleCursorPos = len(region.brailleCells) - 1
++					buffer.update()
++					buffer.scrollTo(region, region.brailleCursorPos)
++					expectedStart = 0 if length == 3 else len(prefix)
++					self.assertEqual(buffer.windowStartPos, expectedStart)
++					self.assertEqual(buffer.cursorWindowPos, region.brailleCursorPos - expectedStart)
++					wordStart = len(prefix) - expectedStart
++					visibleWord = buffer.windowBrailleCells[wordStart : wordStart + length]
++					self.assertEqual(visibleWord, word[:length])
++
++	def test_atWordBoundaries_regularSpaceAfterEdge(self):
++		"""A real space beyond a full row still lets the last word fit on that row (#18016)."""
++		_setTextWrap(BrailleTextWrapFlag.AT_WORD_BOUNDARIES)
++		buffer = braille.buffers.BrailleBuffer(braille.handler)
++		for cursor, tail in ((None, []), (19, []), (20, [1])):
++			with self.subTest(cursor=cursor):
++				buffer.brailleCells = [1] * 15 + [0] + [1] * 4 + [0] + tail
++				buffer.cursorPos = cursor
++				buffer._calculateWindowRowBufferOffsets(0)
++				firstRow = buffer._windowRowBufferOffsets[0]
++				self.assertEqual(firstRow, braille.buffers._WindowRowPositions(0, 20))
++
+ 	def test_none_hardCutsAtDisplayEdge(self):
+ 		"""NONE wraps at the raw display edge with no continuation marker, even mid-word."""
+ 		_setTextWrap(BrailleTextWrapFlag.NONE)
+diff --git a/user_docs/en/changes.md b/user_docs/en/changes.md
+index f64e0b5..1558828 100644
+--- a/user_docs/en/changes.md
++++ b/user_docs/en/changes.md
+@@ -49,6 +49,7 @@ NVDA uses factory defaults instead, and warns that installing that version will
+ 
+ * HID braille displays connected via USB are now detected more reliably when they are plugged in. (#21294, @bramd)
+ * NVDA no longer skips characters or words when scrolling back over wrapped braille text.
++* With braille text wrap set to "At word boundaries", the word being typed now moves to the next row with the cursor when both fit. (#21281)
+ 
+ #### Web browsers
+ 

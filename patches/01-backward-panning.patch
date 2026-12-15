@@ -1,0 +1,199 @@
+diff --git a/source/braille/buffers.py b/source/braille/buffers.py
+index 723aa14..af2377e 100644
+--- a/source/braille/buffers.py
++++ b/source/braille/buffers.py
+@@ -288,12 +288,26 @@ def _get_windowEndPos(self) -> int:
+ 		return self._windowRowBufferOffsets[-1].end
+ 
+ 	def _set_windowEndPos(self, endPos: int) -> None:
+-		"""Sets the end position for the braille window and recalculates the window start position based on several variables.
+-		1. Braille display size.
+-		2. Whether one of the regions should be shown hard left on the braille display;
+-			i.e. because of The configuration setting for focus context representation
+-			or whether the braille region that corresponds with the focus represents a multi line edit box.
+-		3. Whether text wrap is enabled."""
++		"""Include the cell before endPos when scrolling back or filling in focus context."""
++		self.windowStartPos = self._calculateWindowStartPos(endPos)
++		# Padding and continuation marks use display cells without consuming buffer cells.
++		# If the window fell short, drop just enough leading text to reach the requested end.
++		while self._windowRowBufferOffsets and self.windowEndPos < endPos:
++			firstRow = self._windowRowBufferOffsets[0]
++			if firstRow.end <= firstRow.start:
++				break  # No room for even one cell of text.
++			if config.conf["braille"]["textWrap"].calculated() == BrailleTextWrapFlag.MARK_WORD_CUTS:
++				self.windowStartPos = firstRow.start + 1
++				continue
++			try:
++				nextStart = self.brailleCells.index(0, firstRow.start, firstRow.end) + 1
++			except ValueError:
++				# A long word can already be split over several windows.
++				nextStart = firstRow.start + 1 if firstRow.showContinuationMark else firstRow.end
++			self.windowStartPos = nextStart
++
++	def _calculateWindowStartPos(self, endPos: int) -> int:
++		"""Estimate a start position using display size, focus context and word boundaries."""
+ 		startPos = endPos - self.handler.displaySize
+ 		# Loop through the currently displayed regions in reverse order
+ 		# If focusToHardLeft is set for one of the regions, the display shouldn't scroll further back than the start of that region
+@@ -312,14 +326,12 @@ def _set_windowEndPos(self, endPos: int) -> None:
+ 		else:
+ 			restrictPos = 0
+ 		if startPos <= restrictPos:
+-			self.windowStartPos = restrictPos
+-			return
++			return restrictPos
+ 		if config.conf["braille"]["textWrap"].calculated() in (
+ 			BrailleTextWrapFlag.NONE,
+ 			BrailleTextWrapFlag.MARK_WORD_CUTS,
+ 		):
+-			self.windowStartPos = startPos
+-			return
++			return startPos
+ 		try:
+ 			# Try not to split words across windows.
+ 			# To do this, break after the furthest possible block of spaces.
+@@ -342,7 +354,7 @@ def _set_windowEndPos(self, endPos: int) -> None:
+ 			# Show paragraph start indicator if it is now at the left of the current braille window
+ 			if startPos <= len(paragraphStartMarker) + 1:
+ 				startPos = self.regionPosToBufferPos(region, regionStart)
+-		self.windowStartPos = startPos
++		return startPos
+ 
+ 	def _nextWindow(self):
+ 		oldStart = self.windowStartPos
+diff --git a/tests/unit/test_braille/test_windowEndPos.py b/tests/unit/test_braille/test_windowEndPos.py
+new file mode 100644
+index 0000000..b8f78e4
+--- /dev/null
++++ b/tests/unit/test_braille/test_windowEndPos.py
+@@ -0,0 +1,118 @@
++# A part of NonVisual Desktop Access (NVDA)
++# This file may be used under the terms of the GNU General Public License, version 2 or later, as modified by the NVDA license.
++# For full terms and any additional permissions, see the NVDA license file: https://github.com/nvaccess/nvda/blob/master/copying.txt
++
++"""Tests for laying out a braille window ending at a requested buffer position."""
++
++import unittest
++from unittest.mock import Mock, patch
++
++import config
++from braille.buffers import BrailleBuffer
++from braille.constants import CONTEXTPRES_FILL, CONTINUATION_SHAPE
++from braille.display import DisplayDimensions
++from braille.regions.base import Region
++from config.featureFlag import FeatureFlag
++from config.featureFlagEnums import BrailleTextWrapFlag
++
++
++class TestWindowEndPos(unittest.TestCase):
++	def setUp(self):
++		self.oldWrap = config.conf["braille"]["textWrap"]
++		self.oldContext = config.conf["braille"]["focusContextPresentation"]
++		config.conf["braille"]["focusContextPresentation"] = CONTEXTPRES_FILL
++		config.conf["braille"]["textWrap"] = FeatureFlag(
++			BrailleTextWrapFlag.DEFAULT,
++			BrailleTextWrapFlag.AT_WORD_BOUNDARIES,
++		)
++
++	def tearDown(self):
++		config.conf["braille"]["textWrap"] = self.oldWrap
++		config.conf["braille"]["focusContextPresentation"] = self.oldContext
++
++	def _buffer(self, rows: int, cols: int, *regions: list[int]) -> BrailleBuffer:
++		dims = DisplayDimensions(numRows=rows, numCols=cols)
++		buffer = BrailleBuffer(Mock(displayDimensions=dims, displaySize=dims.displaySize))
++		for cells in regions:
++			region = Region()
++			region.brailleCells = cells
++			buffer.regions.append(region)
++		buffer.update()
++		return buffer
++
++	def test_backAcrossContinuationMark(self):
++		"""Two forward pans and one back should recover the cell before the cut."""
++		for mode in (BrailleTextWrapFlag.AT_WORD_BOUNDARIES, BrailleTextWrapFlag.MARK_WORD_CUTS):
++			with self.subTest(mode=mode):
++				config.conf["braille"]["textWrap"] = FeatureFlag(mode, BrailleTextWrapFlag.AT_WORD_BOUNDARIES)
++				buffer = self._buffer(1, 40, [1] * 77 + [2] + [3] * 5 + [0])
++				buffer.scrollForward()
++				buffer.scrollForward()
++				self.assertEqual(buffer.windowStartPos, 78)
++				buffer.scrollBack()
++				self.assertEqual((buffer.windowStartPos, buffer.windowEndPos), (39, 78))
++				self.assertEqual(buffer.windowBrailleCells[-2:], [2, CONTINUATION_SHAPE])
++				self.assertEqual(buffer.windowPosToBufferPos(38), 77)
++
++	def test_backAcrossPaddedRows(self):
++		"""Only one ten-cell word plus its space fits on each row."""
++		word = [1] * 10 + [0]
++		buffer = self._buffer(8, 20, word * 17)
++		buffer.scrollForward()
++		buffer.scrollForward()
++		self.assertEqual(buffer.windowStartPos, 176)
++		buffer.scrollBack()
++		self.assertEqual((buffer.windowStartPos, buffer.windowEndPos), (88, 176))
++		buffer.scrollBack()
++		self.assertEqual((buffer.windowStartPos, buffer.windowEndPos), (0, 88))
++
++	def test_backAcrossSyllableSplit(self):
++		"""Recreate the same split when returning to a hyphenated word."""
++		text = "read this sample with some instructions "
++		buffer = self._buffer(1, 20, [int(c != " ") for c in text])
++		region = buffer.regions[0]
++		region.rawText = text
++		region.rawToBraillePos = region.brailleToRawPos = list(range(len(text)))
++		config.conf["braille"]["textWrap"] = FeatureFlag(
++			BrailleTextWrapFlag.AT_WORD_OR_SYLLABLE_BOUNDARIES,
++			BrailleTextWrapFlag.AT_WORD_BOUNDARIES,
++		)
++		with patch("braille.buffers.textUtils.hyphenation.getHyphenPositions", return_value=(3,)):
++			buffer.update()
++			buffer.scrollForward()
++			self.assertEqual((buffer.windowStartPos, buffer.windowEndPos), (17, 30))
++			buffer.scrollForward()
++			buffer.scrollBack()
++			self.assertEqual((buffer.windowStartPos, buffer.windowEndPos), (17, 30))
++			self.assertEqual(buffer.windowBrailleCells[13], CONTINUATION_SHAPE)
++
++	def test_backKeepsCompleteWords(self):
++		"""Removing just the first word of the initial estimate recovers the previous window."""
++		cells = []
++		for wordLength in (1, 5, 13, 1, 9, 10, 8, 2, 12):
++			cells.extend([1] * wordLength + [0])
++		buffer = self._buffer(2, 20, cells)
++		buffer.scrollForward()
++		self.assertEqual((buffer.windowStartPos, buffer.windowEndPos), (24, 57))
++		buffer.scrollForward()
++		self.assertEqual(buffer.windowStartPos, 57)
++		buffer.scrollBack()
++		self.assertEqual((buffer.windowStartPos, buffer.windowEndPos), (24, 57))
++
++	def test_moveCursorBackAcrossPaddedRows(self):
++		"""The cursor must remain visible after moving left across a window boundary."""
++		buffer = self._buffer(2, 20, ([1] * 10 + [0]) * 5)
++		region = buffer.regions[0]
++		buffer.scrollTo(region, 44)
++		region.brailleCursorPos = 43
++		buffer.update()
++		buffer.scrollTo(region, region.brailleCursorPos)
++		self.assertEqual(buffer.cursorWindowPos, 30)
++		self.assertEqual(buffer.windowPosToBufferPos(30), 43)
++
++	def test_fillKeepsFocusedRegionVisible(self):
++		"""Filling the window with prior context should leave space for the focused region."""
++		word = [1] * 10 + [0]
++		buffer = self._buffer(2, 20, word * 4, word)
++		buffer.focus(buffer.regions[-1])
++		self.assertEqual((buffer.windowStartPos, buffer.windowEndPos), (33, 55))
+diff --git a/user_docs/en/changes.md b/user_docs/en/changes.md
+index 4ccb753..f64e0b5 100644
+--- a/user_docs/en/changes.md
++++ b/user_docs/en/changes.md
+@@ -48,6 +48,7 @@ NVDA uses factory defaults instead, and warns that installing that version will
+ #### Braille
+ 
+ * HID braille displays connected via USB are now detected more reliably when they are plugged in. (#21294, @bramd)
++* NVDA no longer skips characters or words when scrolling back over wrapped braille text.
+ 
+ #### Web browsers
+ 

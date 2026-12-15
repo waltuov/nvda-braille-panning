@@ -1,0 +1,464 @@
+{
+  "37b404644986755cf46300f5c8cb3f74de80cbf9": {
+    "one": {
+      "forward": [
+        [
+          0,
+          40
+        ],
+        [
+          40,
+          80
+        ],
+        [
+          80,
+          84
+        ]
+      ],
+      "back": [
+        [
+          40,
+          80
+        ],
+        [
+          0,
+          40
+        ]
+      ],
+      "skipped": []
+    },
+    "eight": {
+      "forward": [
+        [
+          0,
+          154
+        ],
+        [
+          154,
+          187
+        ]
+      ],
+      "back": [
+        [
+          0,
+          154
+        ]
+      ],
+      "skipped": []
+    }
+  },
+  "cee553df47ead4532d08a005739465afb23fa292": {
+    "one": {
+      "forward": [
+        [
+          0,
+          40
+        ],
+        [
+          40,
+          80
+        ],
+        [
+          80,
+          84
+        ]
+      ],
+      "back": [
+        [
+          40,
+          80
+        ],
+        [
+          0,
+          40
+        ]
+      ],
+      "skipped": []
+    },
+    "eight": {
+      "forward": [
+        [
+          0,
+          88
+        ],
+        [
+          88,
+          176
+        ],
+        [
+          176,
+          187
+        ]
+      ],
+      "back": [
+        [
+          22,
+          110
+        ],
+        [
+          0,
+          88
+        ]
+      ],
+      "skipped": [
+        "loganberry honeycrisp tangerines clementine mangosteen jackfruits "
+      ]
+    }
+  },
+  "4084c04211299e71057a76b9653e62c815ec791d": {
+    "one": {
+      "forward": [
+        [
+          0,
+          40
+        ],
+        [
+          40,
+          80
+        ],
+        [
+          80,
+          84
+        ]
+      ],
+      "back": [
+        [
+          40,
+          80
+        ],
+        [
+          0,
+          40
+        ]
+      ],
+      "skipped": []
+    },
+    "eight": {
+      "forward": [
+        [
+          0,
+          88
+        ],
+        [
+          88,
+          176
+        ],
+        [
+          176,
+          187
+        ]
+      ],
+      "back": [
+        [
+          22,
+          110
+        ],
+        [
+          0,
+          88
+        ]
+      ],
+      "skipped": [
+        "loganberry honeycrisp tangerines clementine mangosteen jackfruits "
+      ]
+    }
+  },
+  "c84a8cd556d60b9a685bacfde075eefcf79605d3": {
+    "one": {
+      "forward": [
+        [
+          0,
+          39
+        ],
+        [
+          39,
+          78
+        ],
+        [
+          78,
+          84
+        ]
+      ],
+      "back": [
+        [
+          38,
+          77
+        ],
+        [
+          0,
+          39
+        ]
+      ],
+      "skipped": [
+        "1"
+      ]
+    },
+    "eight": {
+      "forward": [
+        [
+          0,
+          88
+        ],
+        [
+          88,
+          176
+        ],
+        [
+          176,
+          187
+        ]
+      ],
+      "back": [
+        [
+          22,
+          110
+        ],
+        [
+          0,
+          88
+        ]
+      ],
+      "skipped": [
+        "loganberry honeycrisp tangerines clementine mangosteen jackfruits "
+      ]
+    }
+  },
+  "f62c980589d1ac30babf68ad48177e9ad29a2e84": {
+    "one": {
+      "forward": [
+        [
+          0,
+          40
+        ],
+        [
+          40,
+          80
+        ],
+        [
+          80,
+          84
+        ]
+      ],
+      "back": [
+        [
+          40,
+          80
+        ],
+        [
+          0,
+          40
+        ]
+      ],
+      "skipped": []
+    },
+    "eight": {
+      "forward": [
+        [
+          0,
+          88
+        ],
+        [
+          88,
+          176
+        ],
+        [
+          176,
+          187
+        ]
+      ],
+      "back": [
+        [
+          22,
+          110
+        ],
+        [
+          0,
+          88
+        ]
+      ],
+      "skipped": [
+        "loganberry honeycrisp tangerines clementine mangosteen jackfruits "
+      ]
+    }
+  },
+  "7eb1738dd1556775145453fdd8b6b7ca6b397693": {
+    "one": {
+      "forward": [
+        [
+          0,
+          39
+        ],
+        [
+          39,
+          78
+        ],
+        [
+          78,
+          84
+        ]
+      ],
+      "back": [
+        [
+          38,
+          77
+        ],
+        [
+          0,
+          39
+        ]
+      ],
+      "skipped": [
+        "1"
+      ]
+    },
+    "eight": {
+      "forward": [
+        [
+          0,
+          88
+        ],
+        [
+          88,
+          176
+        ],
+        [
+          176,
+          187
+        ]
+      ],
+      "back": [
+        [
+          22,
+          110
+        ],
+        [
+          0,
+          88
+        ]
+      ],
+      "skipped": [
+        "loganberry honeycrisp tangerines clementine mangosteen jackfruits "
+      ]
+    }
+  },
+  "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42": {
+    "one": {
+      "forward": [
+        [
+          0,
+          39
+        ],
+        [
+          39,
+          78
+        ],
+        [
+          78,
+          84
+        ]
+      ],
+      "back": [
+        [
+          38,
+          77
+        ],
+        [
+          0,
+          39
+        ]
+      ],
+      "skipped": [
+        "1"
+      ]
+    },
+    "eight": {
+      "forward": [
+        [
+          0,
+          88
+        ],
+        [
+          88,
+          176
+        ],
+        [
+          176,
+          187
+        ]
+      ],
+      "back": [
+        [
+          22,
+          110
+        ],
+        [
+          0,
+          88
+        ]
+      ],
+      "skipped": [
+        "loganberry honeycrisp tangerines clementine mangosteen jackfruits "
+      ]
+    }
+  },
+  "614945e916857719fdfc1c32c673261bc3294515": {
+    "one": {
+      "forward": [
+        [
+          0,
+          39
+        ],
+        [
+          39,
+          78
+        ],
+        [
+          78,
+          84
+        ]
+      ],
+      "back": [
+        [
+          38,
+          77
+        ],
+        [
+          0,
+          39
+        ]
+      ],
+      "skipped": [
+        "1"
+      ]
+    },
+    "eight": {
+      "forward": [
+        [
+          0,
+          88
+        ],
+        [
+          88,
+          176
+        ],
+        [
+          176,
+          187
+        ]
+      ],
+      "back": [
+        [
+          22,
+          110
+        ],
+        [
+          0,
+          88
+        ]
+      ],
+      "skipped": [
+        "loganberry honeycrisp tangerines clementine mangosteen jackfruits "
+      ]
+    }
+  }
+}

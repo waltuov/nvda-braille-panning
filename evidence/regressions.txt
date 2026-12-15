@@ -1,0 +1,14 @@
+upstream - 9 methods, 11 failed assertions, 0 errors, 0 skipped
+tests.unit.test_braille.test_windowEndPos.TestWindowEndPos.test_backAcrossContinuationMark (mode=<BrailleTextWrapFlag.AT_WORD_BOUNDARIES: 4>) AssertionError: Tuples differ: (38, 77) != (39, 78)
+tests.unit.test_braille.test_windowEndPos.TestWindowEndPos.test_backAcrossContinuationMark (mode=<BrailleTextWrapFlag.MARK_WORD_CUTS: 3>) AssertionError: Tuples differ: (38, 77) != (39, 78)
+tests.unit.test_braille.test_windowEndPos.TestWindowEndPos.test_backAcrossPaddedRows AssertionError: Tuples differ: (22, 110) != (88, 176)
+tests.unit.test_braille.test_windowEndPos.TestWindowEndPos.test_backAcrossSyllableSplit AssertionError: Tuples differ: (10, 27) != (17, 30)
+tests.unit.test_braille.test_windowEndPos.TestWindowEndPos.test_backKeepsCompleteWords AssertionError: Tuples differ: (22, 54) != (24, 57)
+tests.unit.test_braille.test_windowEndPos.TestWindowEndPos.test_fillKeepsFocusedRegionVisible AssertionError: Tuples differ: (22, 44) != (33, 55)
+tests.unit.test_braille.test_windowEndPos.TestWindowEndPos.test_moveCursorBackAcrossPaddedRows AssertionError: None != 30
+tests.unit.test_braille.test_calculateWindowRowBufferOffsets.TestCalculate.test_atWordBoundaries_keepWordWithEndCursor (width=20, length=4) AssertionError: 20 != 16
+tests.unit.test_braille.test_calculateWindowRowBufferOffsets.TestCalculate.test_atWordBoundaries_keepWordWithEndCursor (width=20, length=5) AssertionError: 20 != 16
+tests.unit.test_braille.test_calculateWindowRowBufferOffsets.TestCalculate.test_atWordBoundaries_keepWordWithEndCursor (width=40, length=4) AssertionError: 40 != 36
+tests.unit.test_braille.test_calculateWindowRowBufferOffsets.TestCalculate.test_atWordBoundaries_keepWordWithEndCursor (width=40, length=5) AssertionError: 40 != 36
+patched - 9 methods, 0 failed assertions, 0 errors, 0 skipped
+The regression tests correctly detected the upstream failures. Control tests passed on both.
