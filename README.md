@@ -4,7 +4,7 @@ On a 40-cell braille display, the second page of a test filename ends in `v1`. T
 
 The filename is unchanged. The plain-text preview in NVDA’s Braille Viewer still includes the digit, which makes the omission easy to miss.
 
-**[Step through the recorded output](https://waltuov.github.io/nvda-braille-panning/)** · [Minimal reproduction](reproduce.py) · [Recorded cell values](evidence/viewer-release.json) · [Proposed fix](patches/01-backward-panning.patch)
+**[Step through the recorded output](https://waltuov.github.io/nvda-braille-panning/)** · [Upstream report #21310](https://github.com/nvaccess/nvda/issues/21310) · [Minimal reproduction](reproduce.py) · [Recorded cell values](evidence/viewer-release.json) · [Proposed fix](patches/01-backward-panning.patch)
 
 ## What changes in the display
 
